@@ -3,7 +3,7 @@
 
 export const DB_NAME = 'habit-quest'
 /** Dexie 버전. 원시 IndexedDB 버전은 이 값 × 10 이다 (Dexie 규칙). */
-export const DB_SCHEMA_VERSION = 2
+export const DB_SCHEMA_VERSION = 3
 
 export const STORES = {
   habits: 'id, status',
@@ -24,4 +24,10 @@ export const STORES_V2 = {
   rewards: 'id',
   purchases: 'id, date',
   skillTests: 'id, skillId',
+} as const
+
+/** v3: 몬스터 (알에서 나온 개체와 찍은 별) */
+export const STORES_V3 = {
+  ...STORES_V2,
+  monsters: 'id',
 } as const

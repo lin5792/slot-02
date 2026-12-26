@@ -146,6 +146,8 @@ export interface Settings {
   rewardBudget?: number
   /** 퀘스트할 때만 즐기는 것 (유혹 묶기) */
   bundle?: string
+  /** 몬스터 임시 그림 (data URL). 앱에서 고르면 이 기기에만 저장되고 저장소·웹에는 올라가지 않는다 */
+  monsterArt?: string
 }
 
 export type DayType = 'work' | 'off'
@@ -196,5 +198,21 @@ export interface SkillAttempt {
   date: ISODate
   /** 개수, 초, 또는 자동성 4문항 평균 */
   value: number
+  createdAt: number
+}
+
+/** 몬스터 한 마리. 저장하는 사실은 알에서 나온 개체와 찍은 별뿐이고, 점수·단계·랭크는 매번 계산한다 */
+export interface Monster {
+  id: string
+  /** 알에서 나온 개체 이름 (시작 별) */
+  ind: string
+  shiny: boolean
+  hatchedOn: ISODate
+  /** 찍은 별 key (src/monster/graph.ts). 시작 별 포함 */
+  stars: string[]
+  /** 極 깊이: 모습 별 key → 1~3 */
+  ext: Record<string, number>
+  /** 마지막으로 별을 뺀 날. 하루 1번 */
+  removedOn?: ISODate
   createdAt: number
 }

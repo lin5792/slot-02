@@ -6,7 +6,7 @@ import {
   todayCardId, upsertEventsFromIcs, exportAll, importAll, buyReward, setAfterglow, getSettings,
   toggleQuestDone, saveReward, saveSkillAttempt,
 } from './queries'
-import { STORES } from './schema'
+import { DB_SCHEMA_VERSION, STORES } from './schema'
 import type { CalendarEvent } from '../domain/types'
 
 const draft = {
@@ -110,7 +110,7 @@ describe('queries', () => {
     expect((await db.skillTests.toArray())[0].value).toBe(8)
   })
 
-  it('v1 DB를 열면 기록을 지킨 채 v2로 올라간다', async () => {
+  it('v1 DB를 열면 기록을 지킨 채 최신 버전으로 올라간다', async () => {
     db.close()
     await Dexie.delete('upgrade-test')
     const v1 = new Dexie('upgrade-test')
@@ -120,7 +120,8 @@ describe('queries', () => {
     const v2 = new HabitDB('upgrade-test')
     expect((await v2.logs.get(['h', '2026-11-02']))?.tier).toBe('best')
     expect(await v2.rewards.count()).toBe(0)
-    expect(v2.verno).toBe(2)
+    expect(await v2.monsters.count()).toBe(0)
+    expect(v2.verno).toBe(DB_SCHEMA_VERSION)
     v2.close()
     await db.open()
   })
