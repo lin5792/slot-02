@@ -3,6 +3,7 @@ import { useRegisterSW } from 'virtual:pwa-register/react'
 import { useAppData } from './hooks'
 import { DayLayers } from './screens/DayLayers'
 import { Journey } from './screens/Journey'
+import { Monsters } from './screens/Monsters'
 import { Quests } from './screens/Quests'
 import { Onboarding, Setup } from './screens/Setup'
 import { Shop } from './screens/Shop'
@@ -12,6 +13,7 @@ import { Icon } from './ui/common'
 
 const TABS = [
   { id: 'quest', label: '퀘스트', icon: Icon.today },
+  { id: 'monster', label: '몬스터', icon: Icon.monster },
   { id: 'shop', label: '상점', icon: Icon.shop },
   { id: 'skills', label: '스킬', icon: Icon.skills },
   { id: 'more', label: '설정', icon: Icon.setup },
@@ -58,6 +60,7 @@ export default function App() {
           </div>
         )}
         {tab === 'quest' && <Quests data={data} goTo={setTab} />}
+        {tab === 'monster' && <Monsters data={data} />}
         {tab === 'shop' && <Shop data={data} />}
         {tab === 'skills' && <Skills data={data} />}
         {tab === 'more' && (

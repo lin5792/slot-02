@@ -3,7 +3,7 @@ import { drawCard, REDRAWS_PER_DAY } from '../domain/deck'
 import { SRBAI_PASS_MEAN } from '../domain/rules'
 import { fromMin, toMin } from '../domain/time'
 import type {
-  Afterglow, Block, CalendarEvent, DayLog, DayType, Habit, ISODate, Measurement, Reward, Settings,
+  Afterglow, Monster, Block, CalendarEvent, DayLog, DayType, Habit, ISODate, Measurement, Reward, Settings,
   SideQuest, SkillAttempt, SrbaiCheck, Tier, WeeklyReview,
 } from '../domain/types'
 
@@ -197,11 +197,21 @@ export async function saveSkillAttempt(skillId: string, date: ISODate, value: nu
   return a
 }
 
+// ---- 몬스터 ----
+
+export async function addMonster(ind: string, shiny: boolean, date: ISODate): Promise<Monster> {
+  const m: Monster = { id: uid(), ind, shiny, hatchedOn: date, stars: [], ext: {}, createdAt: Date.now() }
+  await db.monsters.add(m)
+  return m
+}
+
+export const updateMonster = (id: string, patch: Partial<Omit<Monster, 'id'>>) => db.monsters.update(id, patch)
+
 // ---- 백업 (로컬 전용 앱이라 내보내기·가져오기가 유일한 백업) ----
 
 const TABLES = [
   'habits', 'blocks', 'events', 'logs', 'measurements', 'reviews', 'srbai', 'settings',
-  'quests', 'rewards', 'purchases', 'skillTests',
+  'quests', 'rewards', 'purchases', 'skillTests', 'monsters',
 ] as const
 
 export async function exportAll(): Promise<string> {

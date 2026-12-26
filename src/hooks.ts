@@ -7,7 +7,7 @@ import { computeProgress, type Progress } from './domain/progress'
 import { skillStates, type SkillState } from './domain/skills'
 import { todayISO } from './domain/time'
 import type {
-  Block, CalendarEvent, DayLog, DayType, Habit, Measurement, Purchase, Reward, Settings, SideQuest, SkillAttempt,
+  Block, CalendarEvent, DayLog, DayType, Habit, Measurement, Monster, Purchase, Reward, Settings, SideQuest, SkillAttempt,
   SrbaiCheck, WeeklyReview,
 } from './domain/types'
 
@@ -39,6 +39,7 @@ export interface AppData {
   rewards: Reward[]
   purchases: Purchase[]
   skillTests: SkillAttempt[]
+  monsters: Monster[]
   progress: Progress | undefined
   /** 모든 습관의 XP 합 + 사이드 퀘스트 XP. 레벨은 사람에게 붙는다 */
   totalXp: number
@@ -50,22 +51,23 @@ export interface AppData {
 export function useAppData(): AppData {
   const today = useToday()
   const data = useLiveQuery(async () => {
-    const [habits, logs, blocks, events, settings, measurements, reviews, srbai, quests, rewards, purchases, skillTests] =
+    const [habits, logs, blocks, events, settings, measurements, reviews, srbai, quests, rewards, purchases, skillTests, monsters] =
       await Promise.all([
         db.habits.toArray(), db.logs.toArray(), db.blocks.toArray(), db.events.toArray(),
         db.settings.get('main'), db.measurements.toArray(), db.reviews.toArray(), db.srbai.toArray(),
         db.quests.toArray(), db.rewards.toArray(), db.purchases.toArray(), db.skillTests.toArray(),
+        db.monsters.toArray(),
       ])
     return {
       habits, logs, blocks, events, settings: settings ?? DEFAULT_SETTINGS, measurements, reviews, srbai,
-      quests, rewards, purchases, skillTests,
+      quests, rewards, purchases, skillTests, monsters,
     }
   }, [])
 
   return useMemo(() => {
     const empty = {
       habits: [], logs: [], blocks: [], events: [], settings: DEFAULT_SETTINGS, measurements: [], reviews: [], srbai: [],
-      quests: [], rewards: [], purchases: [], skillTests: [],
+      quests: [], rewards: [], purchases: [], skillTests: [], monsters: [] as Monster[],
     }
     const d = data ?? empty
     const habit = d.habits.find(h => h.status === 'active')

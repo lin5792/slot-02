@@ -1,9 +1,9 @@
 import Dexie, { type EntityTable, type Table } from 'dexie'
 import type {
-  Block, CalendarEvent, DayLog, Habit, Measurement, Purchase, Reward, Settings, SideQuest, SkillAttempt,
+  Block, CalendarEvent, DayLog, Habit, Measurement, Purchase, Reward, Settings, SideQuest, Monster, SkillAttempt,
   SrbaiCheck, WeeklyReview,
 } from '../domain/types'
-import { DB_NAME, DB_SCHEMA_VERSION, STORES, STORES_V2 } from './schema'
+import { DB_NAME, DB_SCHEMA_VERSION, STORES, STORES_V2, STORES_V3 } from './schema'
 
 export class HabitDB extends Dexie {
   habits!: EntityTable<Habit, 'id'>
@@ -18,11 +18,13 @@ export class HabitDB extends Dexie {
   rewards!: EntityTable<Reward, 'id'>
   purchases!: EntityTable<Purchase, 'id'>
   skillTests!: EntityTable<SkillAttempt, 'id'>
+  monsters!: EntityTable<Monster, 'id'>
 
   constructor(name = DB_NAME) {
     super(name)
     this.version(1).stores(STORES)
-    this.version(DB_SCHEMA_VERSION).stores(STORES_V2)
+    this.version(2).stores(STORES_V2)
+    this.version(DB_SCHEMA_VERSION).stores(STORES_V3)
   }
 }
 
