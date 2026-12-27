@@ -3,7 +3,7 @@ import type { AppData } from '../hooks'
 import { HATCH_RATES, SHINY_RATE, counters, monsterPoints } from '../domain/monster'
 import type { Monster } from '../domain/types'
 import { addMonster, saveSettings, updateMonster } from '../db/queries'
-import { artFor as artOf, shrinkImage } from '../monster/art'
+import { artFor as artOf, readPicked } from '../monster/art'
 import { RANK, RANK_NAME, loadGraph, type Graph, type Rarity } from '../monster/graph'
 import { RANK_ROMAN, allocOf, bloodOf, bodyOf, checkExt, removeStar, spentOf, stageOf, toSaved, type Alloc } from '../monster/play'
 import { StarMap } from '../monster/StarMap'
@@ -30,7 +30,7 @@ export function Monsters({ data }: { data: AppData }) {
   const [openId, setOpenId] = useState<string | null>(null)
   const [hatched, setHatched] = useState<Monster | null>(null)
   useEffect(() => { loadGraph().then(setG) }, [])
-  const artFor = (name: string) => artOf(name, data.settings.monsterArt)
+  const artFor = (name: string, ind: string) => artOf(name, g ? g.INDS.findIndex(i => i.name === ind) : 0, data.settings.monsterArts)
 
   const pts = useMemo(() => monsterPoints(data.logs, data.skillTests, data.today), [data.logs, data.skillTests, data.today])
   const allocs = useMemo(() => {
@@ -63,7 +63,7 @@ export function Monsters({ data }: { data: AppData }) {
           <span className="mon-pts">{wallet}점</span>
         </header>
         <div className="mon-hero">
-          <img src={artFor(body.nm!)} alt="" className={open.shiny ? 'shiny' : ''} />
+          <img src={artFor(body.nm!, open.ind)} alt="" className={open.shiny ? 'shiny' : ''} />
           <div>
             {body.tt && <div className="mon-tt">〈{body.tt}〉</div>}
             <h1>{a.xl.get(body.id) ? '極 ' : ''}{body.nm}{open.shiny && <span className="mon-shiny"> ✦</span>}</h1>
@@ -104,15 +104,19 @@ export function Monsters({ data }: { data: AppData }) {
       <section className="row between small">
         <label className="btn sm">
           그림 고르기
-          <input type="file" accept="image/*" hidden onChange={async e => {
-            const file = e.target.files?.[0]
+          <input type="file" accept="image/*,.zip,application/zip" multiple hidden onChange={async e => {
+            const files = [...(e.target.files ?? [])]
             e.target.value = ''
-            if (!file) return
-            try { await saveSettings({ monsterArt: await shrinkImage(file) }); toast('그림 바꿈 (이 기기에만 저장)') }
-            catch { toast('그림을 못 읽었다') }
+            if (!files.length) return
+            try {
+              const arts = await readPicked(files)
+              if (!arts.length) return toast('그림이 없다')
+              await saveSettings({ monsterArts: arts })
+              toast(`그림 ${arts.length}장 (이 기기에만 저장)`)
+            } catch { toast('그림을 못 읽었다') }
           }} />
         </label>
-        {data.settings.monsterArt && <button className="btn sm" onClick={() => saveSettings({ monsterArt: undefined })}>기본 그림으로</button>}
+        {!!data.settings.monsterArts?.length && <button className="btn sm" onClick={() => saveSettings({ monsterArts: undefined })}>기본 그림으로</button>}
       </section>
 
       <div className="mon-grid">
@@ -122,7 +126,7 @@ export function Monsters({ data }: { data: AppData }) {
           const body = bodyOf(g, a)
           return (
             <button key={m.id} className="card mon-card" onClick={() => setOpenId(m.id)}>
-              <img src={artFor(body.nm!)} alt="" className={m.shiny ? 'shiny' : ''} />
+              <img src={artFor(body.nm!, m.ind)} alt="" className={m.shiny ? 'shiny' : ''} />
               <b>{body.nm}{m.shiny && ' ✦'}</b>
               <span className="small muted">{rankLine(g, a)}</span>
             </button>
@@ -133,7 +137,7 @@ export function Monsters({ data }: { data: AppData }) {
       <Sheet open={!!hatched} onClose={() => setHatched(null)} title="알이 깼다">
         {hatched && (
           <div className="stack mon-hatch">
-            <img src={artFor(hatched.ind)} alt="" className={hatched.shiny ? 'shiny' : ''} />
+            <img src={artFor(hatched.ind, hatched.ind)} alt="" className={hatched.shiny ? 'shiny' : ''} />
             <h2>{hatched.ind}{hatched.shiny && ' ✦'}</h2>
             <div className="small muted">
               {g.RACES[g.INDS.find(i => i.name === hatched.ind)!.race].name} · {g.INDS.find(i => i.name === hatched.ind)!.rar}{hatched.shiny ? ' · 반짝이' : ''}

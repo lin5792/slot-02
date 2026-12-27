@@ -146,8 +146,8 @@ export interface Settings {
   rewardBudget?: number
   /** 퀘스트할 때만 즐기는 것 (유혹 묶기) */
   bundle?: string
-  /** 몬스터 임시 그림 (data URL). 앱에서 고르면 이 기기에만 저장되고 저장소·웹에는 올라가지 않는다 */
-  monsterArt?: string
+  /** 몬스터 임시 그림들 (data URL, 파일 이름 순). 앱에서 고르면 이 기기에만 저장되고 저장소·웹에는 올라가지 않는다 */
+  monsterArts?: string[]
 }
 
 export type DayType = 'work' | 'off'
