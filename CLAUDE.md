@@ -15,7 +15,7 @@
 
 - 저장하는 사실은 하루 기록뿐이고 XP·콤보·실드는 `src/domain/progress.ts`가 매번 계산한다. 규칙을 바꾸면 `src/domain/rules.ts`, `progress.ts`, 테스트를 함께 고친다.
 - 골드·상자는 `src/domain/economy.ts`, 스킬 보유·응시는 `src/domain/skills.ts`가 같은 방식으로 기록(퀘스트 기록·시험 기록·구매)에서 계산한다.
-- 몬스터: 점수·조건은 `src/domain/monster.ts`(하루 기록에서 계산), 진화 성좌는 `src/monster/`(그래프 `graph.ts`, 찍기 규칙 `play.ts`). 저장은 `Monster`의 개체·찍은 별 key뿐. `src/monster/data.json`은 `python3 scripts/monster-data.py <habit-quest-art 폴더>`로 md 정본에서 만든다. 그림은 `src/monster/art.ts` 한 곳(앱에서 고른 그림은 그 기기에만 저장).
+- 몬스터: 점수·조건은 `src/domain/monster.ts`(하루 기록에서 계산), 진화 성좌는 `src/monster/`(그래프 `graph.ts`, 찍기 규칙 `play.ts`). 저장은 `Monster`의 개체·찍은 별 key뿐. `src/monster/data.json`은 `python3 scripts/monster-data.py <habit-quest-art 폴더>`로 md 정본에서 만든다. 그림은 `src/monster/art.ts` 한 곳(앱에서 고른 그림·zip은 그 기기에만 저장, 여러 장이면 개체마다 돌아가며).
 - 초보용 플랜 프리셋은 `src/domain/presets-*.ts`, 근거·출처는 `docs/presets.md`. 운동 기본 세션은 챕터 상한 안이어야 한다 (`presets.test.ts`).
 - IndexedDB 스키마(`src/db/schema.ts`)는 서비스워커가 원시 API로 읽는다. 스토어를 바꾸면 버전을 올리고 `src/notify/idb-read.ts`도 확인한다.
 - 하루 경계는 04:00 (`DAY_START_HOUR`, `src/notify/dates.ts`의 `DAY_BOUNDARY`와 같아야 한다).
