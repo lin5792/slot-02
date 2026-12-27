@@ -111,8 +111,9 @@ export function Monsters({ data }: { data: AppData }) {
             try {
               const arts = await readPicked(files)
               if (!arts.length) return toast('그림이 없다')
-              await saveSettings({ monsterArts: arts })
-              toast(`그림 ${arts.length}장 (이 기기에만 저장)`)
+              const all = [...new Set([...(data.settings.monsterArts ?? []), ...arts])]
+              await saveSettings({ monsterArts: all })
+              toast(`그림 ${all.length - (data.settings.monsterArts?.length ?? 0)}장 추가, 모두 ${all.length}장 (이 기기에만 저장)`)
             } catch { toast('그림을 못 읽었다') }
           }} />
         </label>
