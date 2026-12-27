@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { useAppData } from './hooks'
 import { DayLayers } from './screens/DayLayers'
@@ -9,7 +9,9 @@ import { Onboarding, Setup } from './screens/Setup'
 import { Shop } from './screens/Shop'
 import { Skills } from './screens/Skills'
 import { Weekly } from './screens/Weekly'
-import { Icon } from './ui/common'
+import { saveSettings } from './db/queries'
+import { openPack, packKeyFromHash } from './monster/pack'
+import { Icon, useToast } from './ui/common'
 
 const TABS = [
   { id: 'quest', label: '퀘스트', icon: Icon.today },
@@ -46,6 +48,18 @@ export default function App() {
     window.scrollTo({ top: 0 })
   }
   const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW({ onRegisterError: () => {} })
+  const toast = useToast()
+
+  // 그림 묶음 링크(#art=열쇠)로 열면 그림을 넣고, 열쇠는 주소에서 바로 지운다
+  useEffect(() => {
+    const key = packKeyFromHash(location.hash)
+    if (!key) return
+    history.replaceState(null, '', '#monster')
+    setTabState('monster')
+    openPack(key)
+      .then(arts => saveSettings({ monsterArts: arts }).then(() => toast(`몬스터 그림 ${arts.length}장 넣음`)))
+      .catch(() => toast('그림 묶음을 못 열었다'))
+  }, [toast])
 
   if (!data.loaded) return <div className="app" />
   if (data.habits.length === 0) return <main className="app"><Onboarding data={data} /></main>
