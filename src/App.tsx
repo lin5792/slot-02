@@ -9,7 +9,8 @@ import { Onboarding, Setup } from './screens/Setup'
 import { Shop } from './screens/Shop'
 import { Skills } from './screens/Skills'
 import { Weekly } from './screens/Weekly'
-import { saveSettings } from './db/queries'
+import { Capacitor } from '@capacitor/core'
+import { getSettings, saveSettings } from './db/queries'
 import { openPack, packKeyFromHash } from './monster/pack'
 import { Icon, useToast } from './ui/common'
 
@@ -49,6 +50,19 @@ export default function App() {
   }
   const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW({ onRegisterError: () => {} })
   const toast = useToast()
+
+  // 안드로이드 앱: 앱 안에 든 그림(monster-art/arts.json, 빌드할 때만 넣음)을 그림이 없을 때 넣는다
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return
+    getSettings()
+      .then(async s => {
+        if (s.monsterArts?.length) return
+        const res = await fetch(import.meta.env.BASE_URL + 'monster-art/arts.json')
+        const arts: unknown = res.ok ? await res.json() : null
+        if (Array.isArray(arts) && arts.length && arts.every(a => typeof a === 'string')) await saveSettings({ monsterArts: arts })
+      })
+      .catch(() => {})
+  }, [])
 
   // 그림 묶음 링크(#art=열쇠)로 열면 그림을 넣고, 열쇠는 주소에서 바로 지운다
   useEffect(() => {

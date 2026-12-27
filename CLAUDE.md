@@ -19,4 +19,5 @@
 - 초보용 플랜 프리셋은 `src/domain/presets-*.ts`, 근거·출처는 `docs/presets.md`. 운동 기본 세션은 챕터 상한 안이어야 한다 (`presets.test.ts`).
 - IndexedDB 스키마(`src/db/schema.ts`)는 서비스워커가 원시 API로 읽는다. 스토어를 바꾸면 버전을 올리고 `src/notify/idb-read.ts`도 확인한다.
 - 하루 경계는 04:00 (`DAY_START_HOUR`, `src/notify/dates.ts`의 `DAY_BOUNDARY`와 같아야 한다).
+- 안드로이드 앱(APK)은 Capacitor(`android/`, `capacitor.config.ts`), 만드는 법 `docs/android.md`. APK·서명 키·그림 열쇠는 저장소에 넣지 않는다.
 - `main`에 push하면 GitHub Pages로 배포된다 (`.github/workflows/deploy.yml`). 검증: `npm test`, `npm run build`.
