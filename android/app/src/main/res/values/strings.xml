@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">66일 퀘스트</string>
+    <string name="title_activity_main">66일 퀘스트</string>
+    <string name="package_name">io.github.lin5792.habitquest</string>
+    <string name="custom_url_scheme">io.github.lin5792.habitquest</string>
+</resources>
