@@ -19,8 +19,8 @@ export default defineConfig({
         short_name: '66퀘스트',
         description: '하루를 시간 계층으로 쌓고, 습관 하나를 66일 퀘스트로 정착시키는 앱',
         lang: 'ko',
-        theme_color: '#1d1b2e',
-        background_color: '#1d1b2e',
+        theme_color: '#ffffff',
+        background_color: '#ffffff',
         display: 'standalone',
         start_url: '.',
         icons: [

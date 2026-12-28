@@ -1,5 +1,6 @@
 import { db } from './db'
 import { drawCard, REDRAWS_PER_DAY } from '../domain/deck'
+import { allDoneAfter, doneIds, fieldById, type FieldId } from '../domain/fields'
 import { SRBAI_PASS_MEAN } from '../domain/rules'
 import { fromMin, toMin } from '../domain/time'
 import type {
@@ -170,6 +171,55 @@ export const archiveQuest = (id: string) => db.quests.update(id, { archived: tru
 export async function toggleQuestDone(questId: string, date: ISODate) {
   if (await getLog(questId, date)) await clearLog(questId, date)
   else await logTier(questId, date, 'basic')
+}
+
+// ---- 분야와 오늘 할 일 ----
+
+/**
+ * 분야를 고르면 그 분야 할 일을 퀘스트로 만든다. 예전 퀘스트는 지난 기록을 지키려고 숨기기만 한다.
+ * 진행 중인 습관이 없으면 66일 습관을 하나 만들어 오늘 시작한다 (할 일을 다 한 날이 그 습관의 하루 기록).
+ */
+export async function applyField(fieldId: FieldId, date: ISODate) {
+  const field = fieldById(fieldId)
+  if (!field) throw new Error('없는 분야')
+  const settings = await getSettings()
+  await db.transaction('rw', [db.quests, db.habits, db.settings], async () => {
+    const quests = await db.quests.toArray()
+    for (const q of quests) if (!q.archived) await db.quests.update(q.id, { archived: true })
+    const now = Date.now()
+    await db.quests.bulkAdd(field.tasks.map((t, i) => ({
+      id: uid(), title: t.title, minutes: 0, gold: 0, on: 'both' as const, createdAt: now + i,
+    })))
+    const active = await db.habits.where('status').equals('active').first()
+    if (active) await db.habits.update(active.id, { title: field.title })
+    else {
+      await db.habits.add({
+        id: uid(), title: field.title, createdAt: now, extensions: 0, status: 'active', startDate: date,
+        tiers: { min: '오늘 할 일', basic: '오늘 할 일', best: '오늘 할 일' },
+        intention: { anchorEvent: '', place: '', action: field.title }, ifThen: [],
+        backstopTime: backstopFor(settings.bedtime),
+      })
+    }
+    await db.settings.put({ ...settings, field: fieldId })
+  })
+}
+
+/**
+ * 할 일 하나를 누른다(다시 누르면 취소). 그날 할 일이 다 끝나면 습관의 하루 기록을 남기고, 하나라도 풀리면 지운다.
+ * 반환값: 이번 누름으로 그날 할 일이 다 끝났는가 (클리어 화면을 띄울지).
+ */
+export async function toggleTask(taskId: string, habitId: string, tasks: SideQuest[], date: ISODate): Promise<boolean> {
+  const logs = await db.logs.where('date').equals(date).toArray()
+  const done = doneIds(logs, tasks, date)
+  const cleared = allDoneAfter(tasks, done, taskId)
+  const wasCleared = tasks.length > 0 && tasks.every(t => done.has(t.id))
+  await db.transaction('rw', db.logs, async () => {
+    if (done.has(taskId)) await db.logs.delete([taskId, date])
+    else await db.logs.put({ habitId: taskId, date, tier: 'basic', loggedAt: Date.now() })
+    if (cleared && !wasCleared) await db.logs.put({ habitId, date, tier: 'basic', loggedAt: Date.now() })
+    if (!cleared && wasCleared) await db.logs.delete([habitId, date])
+  })
+  return cleared && !wasCleared
 }
 
 // ---- 내 상점 ----
