@@ -34,9 +34,9 @@ export default function App() {
 
   useEffect(() => { const t = setTimeout(() => setSplash(false), 1350); return () => clearTimeout(t) }, [])
 
-  // 안드로이드 앱: 앱 안에 든 그림(monster-art/arts.json, 빌드할 때만 넣음)을 그림이 없을 때 넣는다
+  // 안드로이드 앱·비공개 미리보기(VITE_BUNDLED_ART=1): 앱 안에 든 그림(monster-art/arts.json, 빌드할 때만 넣음)을 그림이 없을 때 넣는다
   useEffect(() => {
-    if (!Capacitor.isNativePlatform()) return
+    if (!Capacitor.isNativePlatform() && import.meta.env.VITE_BUNDLED_ART !== '1') return
     getSettings()
       .then(async s => {
         if (s.monsterArts?.length) return
