@@ -148,6 +148,10 @@ export interface Settings {
   bundle?: string
   /** 몬스터 임시 그림들 (data URL, 파일 이름 순). 앱에서 고르면 이 기기에만 저장되고 저장소·웹에는 올라가지 않는다 */
   monsterArts?: string[]
+  /** 고른 추천 루틴의 답 키 (src/domain/fields.ts routineOf). 없거나 모르는 키면 처음 켤 때 질문 화면을 띄운다 */
+  field?: string
+  /** 오늘 화면에 크게 보여 줄 캐릭터(Monster id). 없으면 가장 최근에 나온 캐릭터 */
+  featured?: string
 }
 
 export type DayType = 'work' | 'off'
