@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { AppData } from '../../hooks'
 import { activeTasks, doneIds, iconOf, weekOf, type WeekDay } from '../../domain/fields'
-import { toggleTask } from '../../db/queries'
+import { saveSettings, toggleTask } from '../../db/queries'
 import { parseISO } from '../../domain/time'
 import { useCharacters } from './characters'
 import { Ic, Mark } from './icons'
@@ -12,6 +12,7 @@ export function Today({ data, goTo }: { data: AppData; goTo: (s: 'collection' | 
   const { featured, fallbackArt, gifts, toNextGift } = useCharacters(data)
   const [leaving, setLeaving] = useState(false)
   const [clear, setClear] = useState(false)
+  const [ask, setAsk] = useState<string>()
   const tasks = activeTasks(data.quests)
   const done = doneIds(data.logs, tasks, data.today)
   const week = weekOf(data.habit?.id, data.logs, data.today)
@@ -19,11 +20,16 @@ export function Today({ data, goTo }: { data: AppData; goTo: (s: 'collection' | 
   const day = p ? Math.max(1, Math.min(p.day, p.totalDays)) : 1
   const total = p?.totalDays ?? 66
 
-  async function tap(id: string) {
+  // 끝낸 할 일을 다시 누르면 바로 풀지 않고 한 번 묻는다
+  const tap = (id: string) => (done.has(id) ? setAsk(id) : toggle(id))
+
+  async function toggle(id: string) {
     if (!data.habit) return
     navigator.vibrate?.(8)
     const cleared = await toggleTask(id, data.habit.id, tasks, data.today)
-    if (cleared) {
+    // 클리어 화면은 하루 한 번만 (풀었다가 다시 다 해도 또 띄우지 않는다)
+    if (cleared && data.settings.clearShown !== data.today) {
+      await saveSettings({ clearShown: data.today })
       setLeaving(true)
       setTimeout(() => { setClear(true); setLeaving(false) }, 520)
     }
@@ -64,6 +70,18 @@ export function Today({ data, goTo }: { data: AppData; goTo: (s: 'collection' | 
         <Week days={week} />
       </div>
       {clear && <Clear data={data} week={week} onClose={() => setClear(false)} />}
+      {ask && (
+        <div className="s-ask-bg" onClick={() => setAsk(undefined)}>
+          <div className="s-ask" role="alertdialog" aria-label="완료 취소" onClick={e => e.stopPropagation()}>
+            <b>{tasks.find(t => t.id === ask)?.title}</b>
+            <span>완료를 취소할까요?</span>
+            <div className="s-ask-btns">
+              <button className="s-ask-no" onClick={() => setAsk(undefined)}>그대로</button>
+              <button className="s-ask-yes" onClick={() => { const id = ask; setAsk(undefined); toggle(id) }}>완료 취소</button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   )
 }

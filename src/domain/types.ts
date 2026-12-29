@@ -152,6 +152,8 @@ export interface Settings {
   field?: string
   /** 오늘 화면에 크게 보여 줄 캐릭터(Monster id). 없으면 가장 최근에 나온 캐릭터 */
   featured?: string
+  /** 클리어 화면을 마지막으로 띄운 날. 하루 한 번만 띄운다 */
+  clearShown?: ISODate
 }
 
 export type DayType = 'work' | 'off'
