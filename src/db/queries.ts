@@ -1,6 +1,6 @@
 import { db } from './db'
 import { drawCard, REDRAWS_PER_DAY } from '../domain/deck'
-import { allDoneAfter, doneIds, fieldById, type FieldId } from '../domain/fields'
+import { allDoneAfter, doneIds, type Routine } from '../domain/fields'
 import { SRBAI_PASS_MEAN } from '../domain/rules'
 import { fromMin, toMin } from '../domain/time'
 import type {
@@ -173,22 +173,20 @@ export async function toggleQuestDone(questId: string, date: ISODate) {
   else await logTier(questId, date, 'basic')
 }
 
-// ---- 분야와 오늘 할 일 ----
+// ---- 추천 루틴과 오늘 할 일 ----
 
 /**
- * 분야를 고르면 그 분야 할 일을 퀘스트로 만든다. 예전 퀘스트는 지난 기록을 지키려고 숨기기만 한다.
+ * 추천 루틴을 고르면 그 할 일을 퀘스트로 만든다. 예전 퀘스트는 지난 기록을 지키려고 숨기기만 한다.
  * 진행 중인 습관이 없으면 66일 습관을 하나 만들어 오늘 시작한다 (할 일을 다 한 날이 그 습관의 하루 기록).
  */
-export async function applyField(fieldId: FieldId, date: ISODate) {
-  const field = fieldById(fieldId)
-  if (!field) throw new Error('없는 분야')
+export async function applyRoutine(field: Routine, date: ISODate) {
   const settings = await getSettings()
   await db.transaction('rw', [db.quests, db.habits, db.settings], async () => {
     const quests = await db.quests.toArray()
     for (const q of quests) if (!q.archived) await db.quests.update(q.id, { archived: true })
     const now = Date.now()
-    await db.quests.bulkAdd(field.tasks.map((t, i) => ({
-      id: uid(), title: t.title, minutes: 0, gold: 0, on: 'both' as const, createdAt: now + i,
+    await db.quests.bulkAdd(field.tasks.map((title, i) => ({
+      id: uid(), title, minutes: 0, gold: 0, on: 'both' as const, createdAt: now + i,
     })))
     const active = await db.habits.where('status').equals('active').first()
     if (active) await db.habits.update(active.id, { title: field.title })
@@ -200,7 +198,7 @@ export async function applyField(fieldId: FieldId, date: ISODate) {
         backstopTime: backstopFor(settings.bedtime),
       })
     }
-    await db.settings.put({ ...settings, field: fieldId })
+    await db.settings.put({ ...settings, field: field.key })
   })
 }
 

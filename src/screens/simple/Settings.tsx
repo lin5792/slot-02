@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import type { AppData } from '../../hooks'
-import { fieldById } from '../../domain/fields'
+import { routineOf } from '../../domain/fields'
 import { exportAll, importAll, saveSettings } from '../../db/queries'
 import { readPicked } from '../../monster/art'
 import { NotifyPanel } from '../../notify/NotifyPanel'
 import { Sheet, useToast } from '../../ui/common'
-import { FieldPicker } from './FieldPicker'
+import { RoutineQuiz } from './RoutineQuiz'
 import { Ic } from './icons'
 
 function download(name: string, text: string) {
@@ -20,7 +20,7 @@ export function Settings({ data, onBack }: { data: AppData; onBack: () => void }
   const toast = useToast()
   const [field, setField] = useState(false)
   const [sheet, setSheet] = useState<'notify' | 'backup' | null>(null)
-  if (field) return <FieldPicker today={data.today} current={data.settings.field} onBack={() => setField(false)} onDone={() => { setField(false); toast('분야를 바꿨어요') }} />
+  if (field) return <RoutineQuiz today={data.today} current={data.settings.field} onBack={() => setField(false)} onDone={() => { setField(false); toast('루틴을 바꿨어요') }} />
   const arts = data.settings.monsterArts?.length ?? 0
   return (
     <div className="s-screen s-set">
@@ -30,7 +30,7 @@ export function Settings({ data, onBack }: { data: AppData; onBack: () => void }
       </header>
       <div className="s-list">
         <button className="s-row" onClick={() => setField(true)}>
-          <Ic n={fieldById(data.settings.field)?.icon ?? 'tooth'} /><b>분야</b><span>{fieldById(data.settings.field)?.title ?? ''}</span><Ic n="chev" size={16} color="#A3ABBD" />
+          <Ic n="grid" /><b>루틴</b><span>{routineOf(data.settings.field)?.title ?? ''}</span><Ic n="chev" size={16} color="#A3ABBD" />
         </button>
         <button className="s-row" onClick={() => setSheet('notify')}><Ic n="bell" /><b>알림</b><Ic n="chev" size={16} color="#A3ABBD" /></button>
         <button className="s-row" onClick={() => setSheet('backup')}><Ic n="save" /><b>백업</b><Ic n="chev" size={16} color="#A3ABBD" /></button>

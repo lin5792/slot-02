@@ -8,14 +8,6 @@ import { Ic, Mark } from './icons'
 
 const WD = ['월', '화', '수', '목', '금', '토', '일']
 
-function line(titles: string[], done: Set<string>, ids: string[]): string {
-  const left = ids.filter(id => !done.has(id))
-  if (ids.length && !left.length) return '다 했다!'
-  if (left.length === 1) return '하나 남았다'
-  if (left.length === ids.length) return '오늘도 하나씩'
-  return `${titles[ids.indexOf(left[0])]} 하자`
-}
-
 export function Today({ data, goTo }: { data: AppData; goTo: (s: 'collection' | 'settings') => void }) {
   const { featured, fallbackArt, gifts, toNextGift } = useCharacters(data)
   const [leaving, setLeaving] = useState(false)
@@ -55,10 +47,6 @@ export function Today({ data, goTo }: { data: AppData; goTo: (s: 'collection' | 
             <button className="s-iconbtn" aria-label="설정" onClick={() => goTo('settings')}><Ic n="set" size={17} /></button>
           </div>
         </header>
-        <div className="s-say">
-          {featured && <span className="s-say-name">{featured.name}</span>}
-          <b>{line(tasks.map(t => t.title), done, tasks.map(t => t.id))}</b>
-        </div>
         <img className="s-hero" src={featured?.art ?? fallbackArt} alt={featured?.name ?? ''} />
         <div className="s-tasks">
           <span className="s-glass s-count">TODAY <b>{[...done].length}/{tasks.length}</b></span>

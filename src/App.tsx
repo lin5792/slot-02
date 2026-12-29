@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { Capacitor } from '@capacitor/core'
 import { useAppData } from './hooks'
+import { routineOf } from './domain/fields'
 import { getSettings, saveSettings } from './db/queries'
 import { openPack, packKeyFromHash } from './monster/pack'
 import { useToast } from './ui/common'
 import { Collection } from './screens/simple/Collection'
-import { FieldPicker } from './screens/simple/FieldPicker'
 import { Logo } from './screens/simple/icons'
+import { RoutineQuiz } from './screens/simple/RoutineQuiz'
 import { Settings } from './screens/simple/Settings'
 import { Today } from './screens/simple/Today'
 
@@ -66,15 +67,15 @@ export default function App() {
     )
   }
 
-  // 분야를 아직 안 골랐으면(처음 켰을 때, 또는 예전 버전에서 넘어왔을 때) 분야부터
-  const needField = !data.settings.field || !data.habit
+  // 루틴을 아직 안 골랐으면(처음 켰을 때, 또는 예전 버전에서 넘어왔을 때) 질문부터
+  const needField = !routineOf(data.settings.field) || !data.habit
 
   return (
     <div className="s-app">
       {needRefresh && (
         <button className="s-update" onClick={() => updateServiceWorker(true)}>새 버전이 있어요 · 업데이트</button>
       )}
-      {needField ? <FieldPicker today={data.today} onDone={() => go('today')} />
+      {needField ? <RoutineQuiz today={data.today} onDone={() => go('today')} />
         : screen === 'collection' ? <Collection data={data} onBack={() => go('today')} />
         : screen === 'settings' ? <Settings data={data} onBack={() => go('today')} />
         : <Today data={data} goTo={go} />}
